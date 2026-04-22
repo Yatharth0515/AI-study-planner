@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMind — AI Study Planner</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       PAGE: LOGIN / SIGNUP
+  ════════════════════════════════════════════ -->
+  <div id="page-auth" class="page active">
+    <div class="auth-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+
+    <div class="auth-card glass">
+      <div class="auth-brand">
+        <span class="brand-icon">⬡</span>
+        <span class="brand-name">StudyMind</span>
+      </div>
+      <p class="auth-tagline">Your AI-powered study companion</p>
+
+      <!-- Tab Toggle -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-tab="signin" onclick="switchTab('signin')">Sign In</button>
+        <button class="tab-btn" data-tab="signup" onclick="switchTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <div id="tab-signin" class="tab-content active">
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" id="signin-email" placeholder="you@example.com" />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="signin-password" placeholder="••••••••" />
+        </div>
+        <div class="auth-options">
+          <label class="checkbox-label">
+            <input type="checkbox" /> Remember me
+          </label>
+          <a href="#" class="link-subtle">Forgot password?</a>
+        </div>
+        <button class="btn-primary glow-btn" onclick="App.signIn()">Sign In</button>
+      </div>
+
+      <!-- Sign Up Form -->
+      <div id="tab-signup" class="tab-content">
+        <div class="field-group">
+          <label>Full Name</label>
+          <input type="text" id="signup-name" placeholder="Alex Chen" />
+        </div>
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" id="signup-email" placeholder="you@example.com" />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="••••••••" />
+        </div>
+        <button class="btn-primary glow-btn" onclick="App.signUp()">Create Account</button>
+      </div>
+
+      <div class="divider"><span>or continue with</span></div>
+
+      <!-- Firebase-ready Google Button -->
+      <button class="btn-google" onclick="App.signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+          <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/>
+          <path d="M3.964 10.706A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.706V4.962H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.038l3.007-2.332z" fill="#FBBC05"/>
+          <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.962L3.964 6.294C4.672 4.169 6.656 3.58 9 3.58z" fill="#EA4335"/>
+        </svg>
+        Sign in with Google
+      </button>
+
+      <p class="auth-footer">
+        By continuing, you agree to our <a href="#" class="link-accent">Terms</a> &amp; <a href="#" class="link-accent">Privacy</a>
+      </p>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       PAGE: DASHBOARD
+  ════════════════════════════════════════════ -->
+  <div id="page-dashboard" class="page">
+    <!-- Sidebar -->
+    <aside class="sidebar glass">
+      <div class="sidebar-brand">
+        <span class="brand-icon">⬡</span>
+        <span class="brand-name">StudyMind</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" onclick="App.showDashboard()">
+          <span class="nav-icon">◈</span> Dashboard
+        </a>
+        <a href="#" class="nav-item" onclick="App.showPlanner()">
+          <span class="nav-icon">◉</span> My Planner
+        </a>
+      </nav>
+
+      <div class="sidebar-user">
+        <div class="avatar" id="avatar">AC</div>
+        <div class="user-info">
+          <span class="user-name" id="sidebar-username">Alex Chen</span>
+          <span class="user-plan">Pro Plan</span>
+        </div>
+        <button class="logout-btn" onclick="App.signOut()" title="Sign Out">↩</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="main-header">
+        <div>
+          <h1 class="page-title">Create Study Plan</h1>
+          <p class="page-subtitle">Tell us about your goals and we'll build a personalized plan</p>
+        </div>
+        <div class="header-badge">
+          <span class="pulse-dot"></span> AI Ready
+        </div>
+      </header>
+
+      <!-- Multi-Step Form -->
+      <div class="form-container">
+        <!-- Step Indicators -->
+        <div class="steps-indicator">
+          <div class="step active" data-step="1">
+            <div class="step-num">1</div>
+            <span>Subjects</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" data-step="2">
+            <div class="step-num">2</div>
+            <span>Difficulty</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" data-step="3">
+            <div class="step-num">3</div>
+            <span>Dates</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" data-step="4">
+            <div class="step-num">4</div>
+            <span>Schedule</span>
+          </div>
+        </div>
+
+        <!-- STEP 1: Subjects -->
+        <div id="form-step-1" class="form-step active glass-card">
+          <h2 class="step-title">What are you studying?</h2>
+          <p class="step-desc">Add subjects or topics you need to cover</p>
+
+          <div class="tag-input-area">
+            <div id="subject-tags" class="tags-container"></div>
+            <input type="text" id="subject-input" placeholder="e.g. Mathematics, Physics... press Enter" />
+          </div>
+
+          <div class="subject-presets">
+            <span class="preset-label">Quick add:</span>
+            <button class="preset-chip" onclick="App.addSubject('Mathematics')">Mathematics</button>
+            <button class="preset-chip" onclick="App.addSubject('Physics')">Physics</button>
+            <button class="preset-chip" onclick="App.addSubject('Chemistry')">Chemistry</button>
+            <button class="preset-chip" onclick="App.addSubject('Biology')">Biology</button>
+            <button class="preset-chip" onclick="App.addSubject('History')">History</button>
+            <button class="preset-chip" onclick="App.addSubject('Computer Science')">CS</button>
+          </div>
+
+          <div class="field-group mt-lg">
+            <label>Description / Extra Notes</label>
+            <textarea id="description" rows="3" placeholder="e.g. Preparing for JEE Mains, need focus on calculus and organic chemistry..."></textarea>
+          </div>
+
+          <div class="step-actions">
+            <div></div>
+            <button class="btn-primary glow-btn" onclick="App.nextStep(1)">Next →</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Difficulty -->
+        <div id="form-step-2" class="form-step glass-card">
+          <h2 class="step-title">Set the difficulty</h2>
+          <p class="step-desc">How challenging should your study sessions be?</p>
+
+          <div class="difficulty-grid">
+            <label class="diff-card" data-level="beginner">
+              <input type="radio" name="difficulty" value="Beginner" />
+              <div class="diff-inner">
+                <span class="diff-emoji">🌱</span>
+                <span class="diff-name">Beginner</span>
+                <span class="diff-desc">Gentle pace, lots of review</span>
+              </div>
+            </label>
+            <label class="diff-card" data-level="intermediate">
+              <input type="radio" name="difficulty" value="Intermediate" checked />
+              <div class="diff-inner">
+                <span class="diff-emoji">⚡</span>
+                <span class="diff-name">Intermediate</span>
+                <span class="diff-desc">Balanced with challenges</span>
+              </div>
+            </label>
+            <label class="diff-card" data-level="advanced">
+              <input type="radio" name="difficulty" value="Advanced" />
+              <div class="diff-inner">
+                <span class="diff-emoji">🔥</span>
+                <span class="diff-name">Advanced</span>
+                <span class="diff-desc">Intense, exam-focused</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="step-actions">
+            <button class="btn-ghost" onclick="App.prevStep(2)">← Back</button>
+            <button class="btn-primary glow-btn" onclick="App.nextStep(2)">Next →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Dates -->
+        <div id="form-step-3" class="form-step glass-card">
+          <h2 class="step-title">When is your exam?</h2>
+          <p class="step-desc">We'll build a plan that fits your timeline</p>
+
+          <div class="date-grid">
+            <div class="field-group">
+              <label>Start Date</label>
+              <input type="date" id="start-date" />
+            </div>
+            <div class="field-group">
+              <label>End Date (Exam Day)</label>
+              <input type="date" id="end-date" />
+            </div>
+          </div>
+
+          <div id="date-info" class="date-info-box" style="display:none;">
+            <span class="info-icon">📅</span>
+            <span id="date-info-text"></span>
+          </div>
+
+          <div class="step-actions">
+            <button class="btn-ghost" onclick="App.prevStep(3)">← Back</button>
+            <button class="btn-primary glow-btn" onclick="App.nextStep(3)">Next →</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Hours -->
+        <div id="form-step-4" class="form-step glass-card">
+          <h2 class="step-title">Daily study hours</h2>
+          <p class="step-desc">How many hours can you dedicate each day?</p>
+
+          <div class="hours-display">
+            <button class="hours-btn" onclick="App.adjustHours(-1)">−</button>
+            <div class="hours-value">
+              <span id="hours-num">4</span>
+              <span class="hours-label">hours/day</span>
+            </div>
+            <button class="hours-btn" onclick="App.adjustHours(1)">+</button>
+          </div>
+
+          <div class="hours-presets">
+            <button class="preset-chip" onclick="App.setHours(2)">2h — Light</button>
+            <button class="preset-chip" onclick="App.setHours(4)">4h — Moderate</button>
+            <button class="preset-chip" onclick="App.setHours(6)">6h — Intensive</button>
+            <button class="preset-chip" onclick="App.setHours(8)">8h — Grind</button>
+          </div>
+
+          <div class="review-panel glass">
+            <h3 class="review-title">📋 Plan Summary</h3>
+            <div class="review-grid">
+              <div class="review-item">
+                <span class="review-label">Subjects</span>
+                <span class="review-val" id="review-subjects">—</span>
+              </div>
+              <div class="review-item">
+                <span class="review-label">Difficulty</span>
+                <span class="review-val" id="review-difficulty">—</span>
+              </div>
+              <div class="review-item">
+                <span class="review-label">Duration</span>
+                <span class="review-val" id="review-duration">—</span>
+              </div>
+              <div class="review-item">
+                <span class="review-label">Hours/Day</span>
+                <span class="review-val" id="review-hours">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button class="btn-ghost" onclick="App.prevStep(4)">← Back</button>
+            <button class="btn-primary glow-btn pulse-glow" id="generate-btn" onclick="App.generatePlan()">
+              <span id="generate-btn-text">✦ Generate Plan</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       PAGE: PLANNER VIEW
+  ════════════════════════════════════════════ -->
+  <div id="page-planner" class="page">
+    <aside class="sidebar glass">
+      <div class="sidebar-brand">
+        <span class="brand-icon">⬡</span>
+        <span class="brand-name">StudyMind</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item" onclick="App.showDashboard()">
+          <span class="nav-icon">◈</span> Dashboard
+        </a>
+        <a href="#" class="nav-item active" onclick="App.showPlanner()">
+          <span class="nav-icon">◉</span> My Planner
+        </a>
+      </nav>
+      <div class="sidebar-user">
+        <div class="avatar" id="avatar-planner">AC</div>
+        <div class="user-info">
+          <span class="user-name" id="planner-username">Alex Chen</span>
+          <span class="user-plan">Pro Plan</span>
+        </div>
+        <button class="logout-btn" onclick="App.signOut()" title="Sign Out">↩</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="main-header">
+        <div>
+          <h1 class="page-title">Daily Schedule</h1>
+          <p class="page-subtitle" id="planner-subtitle">Your AI-generated study plan</p>
+        </div>
+        <button class="btn-outline" onclick="App.showDashboard()">+ New Plan</button>
+      </header>
+
+      <!-- Loading State -->
+      <div id="planner-loading" class="loading-state" style="display:none;">
+        <div class="loader-ring"></div>
+        <p class="loading-text">AI is crafting your personalized plan…</p>
+        <p class="loading-sub">Analyzing subjects, balancing sessions, adding revisions</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="planner-error" class="error-state glass-card" style="display:none;">
+        <span class="error-icon">⚠</span>
+        <p id="error-message">Something went wrong. Please try again.</p>
+        <button class="btn-primary glow-btn" onclick="App.showDashboard()">Try Again</button>
+      </div>
+
+      <!-- Plan Content -->
+      <div id="planner-content" style="display:none;">
+        <!-- Plan Stats Bar -->
+        <div class="stats-bar">
+          <div class="stat-chip glass">
+            <span class="stat-label">Total Days</span>
+            <span class="stat-value" id="stat-days">—</span>
+          </div>
+          <div class="stat-chip glass">
+            <span class="stat-label">Subjects</span>
+            <span class="stat-value" id="stat-subjects">—</span>
+          </div>
+          <div class="stat-chip glass">
+            <span class="stat-label">Daily Hours</span>
+            <span class="stat-value" id="stat-hours">—</span>
+          </div>
+          <div class="stat-chip glass">
+            <span class="stat-label">Difficulty</span>
+            <span class="stat-value" id="stat-difficulty">—</span>
+          </div>
+        </div>
+
+        <div class="progress-panel glass-card">
+          <div class="progress-header">
+            <div>
+              <p class="progress-title">Smart Progress Tracker</p>
+              <p class="progress-text">Track your daily completion rate and get intelligent pace predictions.</p>
+            </div>
+            <span class="progress-badge" id="progress-status">Waiting for plan</span>
+          </div>
+          <div class="progress-bar-shell">
+            <div class="progress-bar-fill" id="progress-bar-fill"></div>
+          </div>
+          <div class="progress-values">
+            <div><strong id="progress-percent">0%</strong> completed</div>
+            <div>Projected finish: <strong id="progress-prediction">0%</strong></div>
+          </div>
+          <div id="smart-insight" class="insight-text">Mark your completed study days below and the Smart Progress tracker will estimate if you're ahead, on track, or falling behind.</div>
+        </div>
+
+        <div id="progress-chart-card" class="progress-chart-card glass-card">
+          <div class="progress-header">
+            <div>
+              <p class="progress-title">Study Trend</p>
+              <p class="progress-text">The chart learns from your completed days to estimate pace and completion.</p>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item legend-target"></span> Target pace
+            <span class="legend-item legend-actual"></span> Actual completion
+          </div>
+          <div class="chart-wrapper">
+            <svg id="progress-trend-chart" width="100%" height="180" aria-label="Study progress trend chart"></svg>
+          </div>
+        </div>
+
+        <div id="resource-card" class="resource-card glass-card">
+          <div class="resource-header">
+            <div>
+              <p class="progress-title">Quick Start Resources</p>
+              <p class="progress-text">Jump directly to video lessons and wiki guides for your subjects.</p>
+            </div>
+          </div>
+          <div id="resource-list" class="resource-list"></div>
+        </div>
+
+        <!-- Day Cards Container -->
+        <div id="day-cards-container" class="day-cards-grid"></div>
+      </div>
+
+      <!-- Saved Plans -->
+      <div id="past-plans-content" style="display:none;">
+        <div class="plans-header glass-card">
+          <div>
+            <h2 class="step-title">Saved Plans</h2>
+            <p class="step-desc">Review all study plans you’ve generated before.</p>
+          </div>
+          <div class="plans-meta">
+            <span id="past-plans-count">0 plans saved</span>
+            <button class="btn-ghost" onclick="App.showPlanner()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="past-plans-grid" class="past-plans-grid"></div>
+
+        <div id="empty-plans-state" class="empty-state" style="display:none; padding: 2rem; text-align:center;">
+          <p>📭 No saved plans yet.</p>
+          <p>Generate a plan from the dashboard to see it here.</p>
+          <button class="btn-primary glow-btn" onclick="App.showDashboard()">Go to Dashboard</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
